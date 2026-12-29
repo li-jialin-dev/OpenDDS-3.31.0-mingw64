@@ -143,10 +143,38 @@ ReturnCode_t WaitSet::wait(ConditionSeq& active_conditions,
 
   CvStatus status = CvStatus_NoTimeout;
   ThreadStatusManager& thread_status_manager = TheServiceParticipant->get_thread_status_manager();
+#if defined(__MINGW32__)
+  {
+    ThreadStatusManager::Sleeper sleeper(thread_status_manager);
+    // ACE 6.5.21 also times out immediately when the recursive mutex is
+    // already held by the caller.  std::condition_variable_any atomically
+    // releases and reacquires the externally held lock.
+    std::unique_lock<LockAdapter> lk(lock_adapter_, std::adopt_lock);
+    while ((attached_conditions_.empty() || signaled_conditions_.empty()) &&
+        status == CvStatus_NoTimeout) {
+      if (use_deadline) {
+        const TimeDuration remaining = deadline - MonotonicTimePoint::now();
+        if (remaining.value() <= ACE_Time_Value::zero) {
+          status = CvStatus_Timeout;
+          break;
+        }
+        const ACE_Time_Value& rv = remaining.value();
+        const std::chrono::microseconds wait_us(rv.sec() * 1000000LL + rv.usec());
+        if (cond_.wait_for(lk, wait_us) == std::cv_status::timeout) {
+          status = CvStatus_Timeout;
+        }
+      } else {
+        cond_.wait(lk);
+      }
+    }
+    lk.release();
+  }
+#else
   while ((attached_conditions_.empty() || signaled_conditions_.empty()) &&
       status == CvStatus_NoTimeout) {
     status = use_deadline ? cond_.wait_until(deadline, thread_status_manager) : cond_.wait(thread_status_manager);
   }
+#endif
 
   copyInto(active_conditions, signaled_conditions_);
   signaled_conditions_.clear();

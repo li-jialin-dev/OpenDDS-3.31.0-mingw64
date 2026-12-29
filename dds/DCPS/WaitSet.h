@@ -19,6 +19,12 @@
 #include <ace/Atomic_Op.h>
 #include <ace/Recursive_Thread_Mutex.h>
 
+#if defined(__MINGW32__)
+#  include <condition_variable>
+#  include <chrono>
+#  include <mutex>
+#endif
+
 #if !defined (ACE_LACKS_PRAGMA_ONCE)
 #pragma once
 #endif /* ACE_LACKS_PRAGMA_ONCE */
@@ -56,7 +62,12 @@ public:
   typedef WaitSet_var _var_type;
 
   WaitSet()
-    : cond_(lock_)
+    :
+#if defined(__MINGW32__)
+    lock_adapter_(lock_)
+#else
+    cond_(lock_)
+#endif
     , waiting_(false)
   {}
 
@@ -86,8 +97,22 @@ private:
 
   ACE_Recursive_Thread_Mutex lock_;
 
+#if defined(__MINGW32__)
+  class LockAdapter {
+  public:
+    explicit LockAdapter(ACE_Recursive_Thread_Mutex& lock) : lock_(lock) {}
+    void lock() { lock_.acquire(); }
+    void unlock() { lock_.release(); }
+  private:
+    ACE_Recursive_Thread_Mutex& lock_;
+  };
+
+  LockAdapter lock_adapter_;
+  mutable std::condition_variable_any cond_;
+#else
   typedef OpenDDS::DCPS::ConditionVariable<ACE_Recursive_Thread_Mutex> ConditionVariableType;
   ConditionVariableType cond_;
+#endif
 
   bool waiting_;
   ConditionSet attached_conditions_;
