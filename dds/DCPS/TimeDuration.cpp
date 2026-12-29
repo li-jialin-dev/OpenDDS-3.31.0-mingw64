@@ -18,6 +18,14 @@ namespace OpenDDS {
 namespace DCPS {
 
 const TimeDuration TimeDuration::zero_value(0, 0);
+#if defined(__MINGW32__)
+// MinGW's timeval stores tv_sec in a 32-bit long, so the 64-bit time_t
+// maximum truncates to -1.  Keep this consistent with ACE_Time_Value::max_time
+// so infinite DDS durations compare equal and do not overflow deadline math.
+const TimeDuration TimeDuration::max_value(
+  static_cast<time_t>(2147483647),
+  ACE_ONE_SECOND_IN_USECS - 1);
+#else
 const TimeDuration TimeDuration::max_value(
 #ifdef ACE_HAS_CPP11
   std::numeric_limits<time_t>::max(),
@@ -25,6 +33,7 @@ const TimeDuration TimeDuration::max_value(
   ACE_Numeric_Limits<time_t>::max(),
 #endif
   ACE_ONE_SECOND_IN_USECS - 1);
+#endif
 
 namespace {
   time_t usec_to_rounded_frac(
