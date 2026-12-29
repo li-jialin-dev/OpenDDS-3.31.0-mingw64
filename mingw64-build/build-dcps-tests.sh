@@ -115,6 +115,10 @@ build_dir() {
     return 0
   }
 
+  if [ "${CLEAN_BUILD:-0}" = "1" ]; then
+    rm -rf .obj .shobj obj
+    rm -f *.obj *.o *.exe *.dll *.dll.a *.a
+  fi
   rm -f GNUmakefile.*
   local mpc_files=(*.mpc)
   if [ ${#mpc_files[@]} -eq 0 ]; then
