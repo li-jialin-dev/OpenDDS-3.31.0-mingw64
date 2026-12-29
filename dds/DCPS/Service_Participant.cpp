@@ -62,7 +62,7 @@
 extern char **environ;
 #endif
 
-#if OPENDDS_GCC
+#if OPENDDS_GCC && !defined(__MINGW32__)
 // Embed GDB Extension
 asm(
   ".pushsection \".debug_gdb_scripts\", \"MS\",@progbits,1\n"
