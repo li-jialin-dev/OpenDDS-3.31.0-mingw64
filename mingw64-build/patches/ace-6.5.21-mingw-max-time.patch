@@ -1,0 +1,22 @@
+diff --git a/ace/Time_Value.cpp b/ace/Time_Value.cpp
+index 8dd1f2a1..fec82dae 100644
+--- a/ace/Time_Value.cpp
++++ b/ace/Time_Value.cpp
+@@ -36,9 +36,17 @@ const ACE_Time_Value ACE_Time_Value::zero;
+ /// Its primary use is in time computations such as those used by the
+ /// dynamic subpriority strategies in the ACE_Dynamic_Message_Queue class.
+ /// Note: this object requires static construction.
++#if defined(__MINGW32__)
++// MinGW's timeval stores tv_sec in a 32-bit long.  Using the 64-bit
++// time_t maximum here truncates to -1 and breaks finite timeout checks.
++const ACE_Time_Value ACE_Time_Value::max_time (
++  static_cast<time_t>(2147483647),
++  ACE_ONE_SECOND_IN_USECS - 1);
++#else
+ const ACE_Time_Value ACE_Time_Value::max_time (
+   ACE_Numeric_Limits<time_t>::max (),
+   ACE_ONE_SECOND_IN_USECS - 1);
++#endif
+ 
+ ACE_ALLOC_HOOK_DEFINE (ACE_Time_Value)
+ 

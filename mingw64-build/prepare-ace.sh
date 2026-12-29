@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Configure the clean official ACE/TAO source for MINGW64 without source patches.
+# Configure the official ACE/TAO source for MINGW64 and apply the MinGW
+# ACE_Time_Value::max_time fix.
 
 set -euo pipefail
 
@@ -38,6 +39,9 @@ ssl=0
 ipv6=0
 EOF
 
+if ! grep -q "MinGW's timeval stores tv_sec" "$ACE_ROOT/ace/Time_Value.cpp"; then
+  patch -p1 -d "$ACE_ROOT" < "$HERE/patches/ace-6.5.21-mingw-max-time.patch"
+fi
 
 echo "Prepared ACE/TAO configuration:"
 echo "  $ACE_ROOT/ace/config.h"
