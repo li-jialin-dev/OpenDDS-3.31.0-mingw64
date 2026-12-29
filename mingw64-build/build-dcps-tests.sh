@@ -3,7 +3,7 @@
 #
 # Usage:
 #   bash mingw64-build/build-dcps-tests.sh
-#   WORKERS=6 MAKE_JOBS=2 bash mingw64-build/build-dcps-tests.sh
+#   WORKERS=10 MAKE_JOBS=2 bash mingw64-build/build-dcps-tests.sh
 #
 # Progress:
 #   Get-Content D:/dds/opendds-git/logs/dcps-all-build-*/progress.log -Wait
@@ -62,7 +62,7 @@ CPPFLAGS += -I\$(DDS_ROOT)/build-mingw64-official/dds/DCPS/InfoRepoDiscovery/ope
 CPPFLAGS += -I\$(DDS_ROOT)/build-mingw64-official/dds/DCPS/InfoRepoDiscovery/opendds_generated/dds/DCPS/InfoRepoDiscovery
 CPPFLAGS += -I\$(DDS_ROOT)/build-mingw64-official/dds/InfoRepo/opendds_generated
 CPPFLAGS += -I\$(DDS_ROOT)/build-mingw64-official/dds/InfoRepo/opendds_generated/dds/InfoRepo
-CPPFLAGS += -I\$(DDS_ROOT)/build-mingw64-official/_deps/rapidjson-src/include
+CPPFLAGS += -I\$(DDS_ROOT)/../deps/rapidjson/include
 EOF
 
 TIMESTAMP=${RUN_ID:-$(date +%Y%m%d-%H%M%S)}
