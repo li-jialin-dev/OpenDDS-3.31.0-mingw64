@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Configure the clean official ACE/TAO source for MINGW64 without source patches.
-#.
 
 set -euo pipefail
 

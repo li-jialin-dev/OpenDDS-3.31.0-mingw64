@@ -18,6 +18,10 @@ fi
 if [ "$ACTION" = "configure" ] || [ "$ACTION" = "all" ]; then
   ACE_WIN=$(cygpath -m "$ACE_ROOT")
   TAO_WIN=$(cygpath -m "$TAO_ROOT")
+  RAPIDJSON_OPT=()
+  if [ -n "${OPENDDS_RAPIDJSON:-}" ]; then
+    RAPIDJSON_OPT=(-DOPENDDS_RAPIDJSON="$(cygpath -m "$OPENDDS_RAPIDJSON")")
+  fi
   echo "CMake: $("$CMAKE" --version | head -1)"
   echo "C compiler: $("$CC" --version | head -1)"
   echo "C++ compiler: $("$CXX" --version | head -1)"
@@ -30,6 +34,7 @@ if [ "$ACTION" = "configure" ] || [ "$ACTION" = "all" ]; then
     -DCMAKE_CXX_STANDARD=17 \
     -DOPENDDS_ACE="$ACE_WIN" \
     -DOPENDDS_TAO="$TAO_WIN" \
+    ${RAPIDJSON_OPT[@]+"${RAPIDJSON_OPT[@]}"} \
     -DOPENDDS_BUILD_TESTS=OFF \
     -DOPENDDS_BUILD_EXAMPLES=ON \
     -DBUILD_SHARED_LIBS=ON \
