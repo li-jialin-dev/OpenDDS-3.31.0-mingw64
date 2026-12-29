@@ -176,12 +176,6 @@ DEPS=(
   tests/Utils
   tests/transport/TestMsg
 )
-for d in "${DEPS[@]}"; do
-  if [ -d "$ROOT/$d" ]; then
-    build_dir "$d"
-  fi
-done
-
 mapfile -t ALL_DIRS < <(find "$ROOT/tests/DCPS" -name '*.mpc' -printf '%h\n' \
   | sed "s#^$ROOT/##" | sort -u)
 WORK_DIRS=("${ALL_DIRS[@]}")
@@ -208,6 +202,25 @@ echo "status:   $STATUS"
 ) &
 STATUS_PID=$!
 trap 'touch "$DONE_FILE"; kill "$STATUS_PID" 2>/dev/null' EXIT
+
+# Build shared dependencies in parallel first, wait for all of them, then
+# run the full tests/DCPS work queue with the same pool size.
+running=0
+dep_pids=()
+for d in "${DEPS[@]}"; do
+  if [ -d "$ROOT/$d" ]; then
+    build_dir "$d" &
+    dep_pids+=($!)
+    running=$((running + 1))
+    if [ "$running" -ge "$WORKERS" ]; then
+      wait -n
+      running=$((running - 1))
+    fi
+  fi
+done
+for pid in "${dep_pids[@]}"; do
+  wait "$pid" 2>/dev/null || true
+done
 
 running=0
 for rel in "${WORK_DIRS[@]}"; do
